@@ -1,0 +1,7 @@
+/_site/
+/rounds/
+/private/
+questions.js
+*.pdf
+*.pem
+.env*

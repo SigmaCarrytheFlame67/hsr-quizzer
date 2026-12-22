@@ -1,0 +1,15 @@
+# HSR Technical and Mechanical Aspects Quiz
+
+[Play the quiz](https://sigmacarrytheflame67.github.io/hsr-quizzer/) · [Submit a question](https://docs.google.com/forms/d/e/1FAIpQLSd6A6YFeq43rBKw-RWEkn3Q8AeKNrOd18JmrL4-YnJtcgNaWQ/viewform)
+
+Choose **mr pokke attention span** for 10 random questions or **true gamer** for the full quiz. Choose A, B, C or D, then press Space to continue. Your first choice counts. After the last round you can review your answers or retry missed questions.
+
+## Publishing
+
+This repository contains the quiz interface and the GitHub Pages build. The owner maintains the question bank, answer key and printable PDF separately. The publishing workflow reads the bank with a read-only deploy key on the main branch. Only the generated site goes to Pages.
+
+The quiz requests one round at a time and loads the explanation after a choice. As with any static site, players can inspect or save content that the browser can request.
+
+For a local preview, use a trusted file defining a JavaScript array named `questions`. Run `node tools/build.cjs path/to/questions.js` with an empty or absent `_site` directory, then serve `_site` over HTTP. Keep real questions and generated data out of commits and pull requests.
+
+The format takes inspiration from [Typecast](https://typecast.shira.zone/). [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](assets/inter-license.txt). This fan project is unaffiliated with HoYoverse.

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HSR Technical and Mechanical Aspects Quiz</title>
+  <meta name="description" content="How well do you know Honkai: Star Rail combat? Test your timing and action order knowledge with quick, four-choice questions.">
+  <meta name="theme-color" content="#0d1014">
+  <link rel="icon" href="./assets/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script defer src="./score.js"></script>
+  <script defer src="./modes.js"></script>
+  <script defer src="./quiz.js?v=4"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.7c-1 .5-1.4 1-1.4 2M12 17h.01"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-correct" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 2.8 2.8L16 9.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-again" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M3.5 4v6.5H10"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.3-4-1.3-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11.1 11.1 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+  </svg>
+
+  <aside class="invitation" aria-label="Community submissions">
+    <span>We always welcome volunteer submissions.</span>
+    <a id="contribute" href="https://docs.google.com/forms/d/e/1FAIpQLSd6A6YFeq43rBKw-RWEkn3Q8AeKNrOd18JmrL4-YnJtcgNaWQ/viewform"
+       target="_blank" rel="noopener noreferrer" aria-label="Submit a question via Google Forms (opens in a new tab)">Submit a question <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+  </aside>
+  <div class="wrap">
+    <header aria-labelledby="site-title">
+      <div class="brand" id="site-title">HSR Technical and Mechanical Aspects Quiz</div>
+      <nav aria-label="Quiz controls">
+        <button id="help" aria-label="How to play" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>
+          <span>How to play</span>
+        </button>
+      </nav>
+    </header>
+
+    <div id="request" role="status" hidden>
+      <span id="request-status"></span>
+      <button id="retry-load" hidden>Try again</button>
+      <button id="restart" hidden>Restart quiz</button>
+    </div>
+    <main>
+      <noscript>Enable JavaScript to play the HSR Technical and Mechanical Aspects Quiz.</noscript>
+      <section id="modes" aria-labelledby="mode-title" hidden>
+        <h1 id="mode-title" tabindex="-1">Choose your mode</h1>
+        <div class="mode-options">
+          <button id="quick" class="mode-option" aria-keyshortcuts="1">
+            <span><strong>mr pokke attention span</strong><span class="mode-count" id="quick-count"></span></span>
+            <kbd aria-hidden="true">1</kbd>
+          </button>
+          <button id="full" class="mode-option" aria-keyshortcuts="2">
+            <span><strong>true gamer</strong><span class="mode-count" id="full-count"></span></span>
+            <kbd aria-hidden="true">2</kbd>
+          </button>
+        </div>
+      </section>
+      <section id="round" aria-labelledby="prompt" hidden>
+        <div class="status">
+          <div>Round <span id="current"></span> <span class="total">/ <span id="total"></span></span></div>
+          <span id="score"></span>
+          <button id="back-to-modes"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Modes</button>
+        </div>
+        <div class="copy">
+          <p id="topic"></p>
+          <h1 id="prompt" tabindex="-1"></h1>
+        </div>
+        <div id="choices" role="group" aria-labelledby="prompt"></div>
+        <div id="feedback" hidden>
+          <div id="verdict" role="status">
+            <h2 id="outcome"></h2>
+            <p id="explanation"></p>
+            <div id="sources"></div>
+          </div>
+          <button class="secondary" id="next" aria-describedby="verdict">
+            <span id="continue"></span><kbd>Space</kbd>
+          </button>
+        </div>
+        <div id="history" hidden></div>
+      </section>
+
+      <section id="results" aria-labelledby="result-title" hidden>
+        <p class="kicker">Quiz complete</p>
+        <h1 id="result-title" tabindex="-1" aria-describedby="scoreline">
+          <span id="rank-name"></span>
+        </h1>
+        <p id="scoreline"><span id="final-score"></span> <span id="result-percent"></span></p>
+        <div class="result-actions">
+          <button class="primary" id="again"><svg class="icon" aria-hidden="true"><use href="#i-again"/></svg>Play again <kbd>Enter</kbd></button>
+          <button class="secondary" id="retry">Retry missed questions</button>
+          <button id="change-mode">Change mode</button>
+        </div>
+        <h2>Answer review</h2>
+        <div id="review"></div>
+      </section>
+    </main>
+    <footer>
+      <span>Honkai: Star Rail <i aria-hidden="true"></i> Combat mechanics</span>
+      <a href="https://github.com/SigmaCarrytheFlame67/hsr-quizzer" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub
+      </a>
+    </footer>
+  </div>
+  <dialog id="instructions" aria-labelledby="how">
+    <form method="dialog">
+      <div class="dialog-head"><h2 id="how">How to play</h2>
+        <button aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p>Press <kbd>1</kbd> for a random set of 10 questions or <kbd>2</kbd> for the full quiz. Play again keeps your mode and draws a fresh set in random mode.</p>
+      <p>Choose the correct outcome for each combat scenario. On a two-part question, read each choice from top to bottom.</p>
+      <p>Some questions offer <strong>Show kit context</strong>. Open it for a quick reminder of the character’s abilities. It won’t affect your score.</p>
+      <div class="shortcut"><span>Pick an answer</span><span><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd></span></div>
+      <div class="shortcut"><span>Continue after answering</span><kbd>Space</kbd></div>
+      <div class="shortcut"><span>Replay from results</span><kbd>Enter</kbd></div>
+      <p>You can also tap or click the buttons. Your first choice counts. Review the explanation before moving on.</p>
+      <button class="primary">Got it</button>
+    </form>
+  </dialog>
+</body>
+</html>

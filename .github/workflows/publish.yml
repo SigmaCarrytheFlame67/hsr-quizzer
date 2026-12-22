@@ -1,0 +1,70 @@
+name: Publish quiz
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: quiz-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'SigmaCarrytheFlame67/hsr-quizzer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the owner's question bank
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SigmaCarrytheFlame67/hsr-quizzer-bank
+          ref: main
+          ssh-key: ${{ secrets.BANK_READ_KEY }}
+          persist-credentials: false
+          sparse-checkout: /questions.js
+          sparse-checkout-cone-mode: false
+          path: private
+      - name: Build the static site
+        run: |
+          node tools/build.cjs private/questions.js
+          tar -C _site -cf "$RUNNER_TEMP/artifact.tar" .
+      - name: Package the Pages deployment
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  cleanup:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.artifact != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Remove this run's temporary Pages archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact }}
+        run: gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
