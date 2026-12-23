@@ -316,8 +316,11 @@ function advance() {
   window.scrollTo(0, 0);
 }
 
-byId("quick").addEventListener("click", () => play("quick"));
-byId("full").addEventListener("click", () => play("full"));
+const modeKeys = new Map();
+for (const button of modes.querySelectorAll(".mode-option")) {
+  modeKeys.set(button.getAttribute("aria-keyshortcuts"), button.id);
+  button.addEventListener("click", () => play(button.id));
+}
 byId("back-to-modes").addEventListener("click", chooseMode);
 byId("change-mode").addEventListener("click", chooseMode);
 byId("next").addEventListener("click", advance);
@@ -332,9 +335,9 @@ help.addEventListener("click", event => {
 document.addEventListener("keydown", event => {
   if (pending || help.open || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
   const key = event.key.toLowerCase();
-  if (!modes.hidden && (key === "1" || key === "2")) {
+  if (!modes.hidden && modeKeys.has(key)) {
     event.preventDefault();
-    if (!event.repeat) play(key === "1" ? "quick" : "full");
+    if (!event.repeat) play(modeKeys.get(key));
     return;
   }
   if (shortcuts.includes(key) && !byId("round").hidden) {
@@ -360,7 +363,9 @@ document.addEventListener("keydown", event => {
 
 loadRound("index", "Loading quiz…", list => {
   ids = list;
-  byId("quick-count").textContent = Math.min(quickSize, ids.length) + " random questions";
+  for (const [name, size] of Object.entries(randomSizes)) {
+    byId(name + "-count").textContent = Math.min(size, ids.length) + " random questions";
+  }
   byId("full-count").textContent = "Full quiz · " + ids.length + " questions";
   modes.hidden = false;
 });

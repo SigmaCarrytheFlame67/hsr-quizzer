@@ -2,7 +2,9 @@
 
 [Play the quiz](https://sigmacarrytheflame67.github.io/hsr-quizzer/) · [Submit a question](https://docs.google.com/forms/d/e/1FAIpQLSd6A6YFeq43rBKw-RWEkn3Q8AeKNrOd18JmrL4-YnJtcgNaWQ/viewform)
 
-Choose **mr pokke attention span** for 10 random questions or **true gamer** for the full quiz. Choose A, B, C or D, then press Space to continue. Your first choice counts. After the last round you can review your answers or retry missed questions.
+Press **1** for **fu xuan height** (5 random questions), **2** for **mr pokke attention span** (10 random questions) or **3** for **true gamer** (the full quiz). Both random modes draw a fresh set without repeats on each play.
+
+Choose A, B, C or D, then press Space to continue. Your first choice counts. After the last round you can review your answers or retry missed questions.
 
 ## Hourly visits
 
