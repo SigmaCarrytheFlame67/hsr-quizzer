@@ -7,15 +7,18 @@ const help = byId("instructions");
 const modes = byId("modes");
 const main = document.querySelector("main");
 
-let ids;
+const api = document.currentScript.dataset.api;
 let mode;
-let deck;
+let session;
+let total;
+let score;
 let attempts;
 let currentQuestion;
+let nextQuestion;
 let pending = false;
 
 // A failed request can be retried without changing the selected answer or score.
-async function loadRound(path, message, onReady) {
+async function request(path, payload, message, onReady) {
   pending = true;
   main.inert = true;
   const status = byId("request");
@@ -28,15 +31,26 @@ async function loadRound(path, message, onReady) {
   const timeout = setTimeout(() => controller.abort(), 15000);
   let data;
   try {
-    const res = await fetch("./rounds/" + path + ".json", {
-      signal: controller.signal, cache: path === "index" ? "no-store" : "default"
+    const res = await fetch(api + path, {
+      method: "POST", signal: controller.signal, cache: "no-store",
+      credentials: "omit", referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
+    if (res.status === 409 || res.status === 410) {
+      status.hidden = restart.hidden = false;
+      byId("request-status").textContent = res.status === 410
+        ? "This attempt expired or the questions changed. Start a new quiz."
+        : "This round is locked. Start a new quiz.";
+      restart.focus();
+      return;
+    }
     if (!res.ok) throw new Error("Round unavailable");
     data = await res.json();
   } catch {
     status.hidden = retry.hidden = restart.hidden = false;
-    byId("request-status").textContent = "Couldn’t load quiz data. Check your connection or restart if the quiz changed.";
-    retry.onclick = () => loadRound(path, message, onReady);
+    byId("request-status").textContent = "Couldn’t reach the quiz server. Check your connection and try again.";
+    retry.onclick = () => request(path, payload, message, onReady);
     retry.focus();
     return;
   } finally {
@@ -167,16 +181,12 @@ function choiceButton(question, letter) {
   return button;
 }
 
-function correctCount() {
-  return attempts.filter(entry => entry.correct).length;
-}
-
 function renderProgress() {
-  byId("score").textContent = correctCount() + " correct";
+  byId("score").textContent = score + " correct";
   const history = byId("history");
-  history.hidden = deck.length < 2;
+  history.hidden = total < 2;
   if (history.hidden) return;
-  history.replaceChildren(...deck.map((_, i) => {
+  history.replaceChildren(...Array.from({ length: total }, (_, i) => {
     const entry = attempts[i];
     const status = entry ? entry.correct ? "correct" : "missed" : "unanswered";
     const mark = element("span", status);
@@ -187,17 +197,14 @@ function renderProgress() {
   }));
 }
 
-function showQuestion() {
-  loadRound(deck[attempts.length], "Loading question…", renderQuestion);
-}
-
 function renderQuestion(question) {
   currentQuestion = question;
+  nextQuestion = null;
   byId("round").hidden = false;
   byId("results").hidden = true;
   byId("feedback").hidden = true;
   byId("current").textContent = attempts.length + 1;
-  byId("total").textContent = deck.length;
+  byId("total").textContent = total;
   byId("topic").textContent = question.topic;
   byId("round").classList.toggle("list", question.layout === "list" || question.prompt.includes("\n"));
   renderPrompt(byId("prompt"), question.prompt);
@@ -209,18 +216,23 @@ function renderQuestion(question) {
   window.scrollTo(0, 0);
 }
 
-function start(items) {
+function start(path, payload) {
   if (pending) return;
   modes.hidden = byId("results").hidden = true;
   byId("review").replaceChildren();
-  deck = items;
-  attempts = [];
-  showQuestion();
+  request(path, payload, "Loading question…", data => {
+    session = data.session;
+    total = data.total;
+    score = 0;
+    attempts = [];
+    renderQuestion(data.question);
+  });
 }
 
 function play(selectedMode) {
+  if (pending) return;
   mode = selectedMode;
-  start(quizDeck(ids, mode));
+  start("/start", { mode });
 }
 
 function chooseMode() {
@@ -228,6 +240,9 @@ function chooseMode() {
       !window.confirm("Return to the mode picker? This will clear your current attempt.")) return;
   byId("round").hidden = true;
   byId("results").hidden = true;
+  session = currentQuestion = nextQuestion = null;
+  attempts = [];
+  byId("review").replaceChildren();
   modes.hidden = false;
   byId("mode-title").focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -235,19 +250,20 @@ function chooseMode() {
 
 function answer(letter) {
   if (pending || byId("round").hidden || !byId("feedback").hidden) return;
-  const id = deck[attempts.length];
   for (const button of byId("choices").children) {
     button.disabled = true;
     button.classList.toggle("pending", button.dataset.letter === letter);
   }
-  loadRound(id + "/" + letter, "Checking answer…", result => {
-    showResult(id, letter, { ...currentQuestion, ...result });
+  request("/answer", { session, round: attempts.length + 1, letter }, "Checking answer…", result => {
+    const { answer, explanation, sources, correct } = result;
+    score = result.score;
+    nextQuestion = result.next;
+    showResult(letter, { ...currentQuestion, answer, explanation, sources }, correct);
   });
 }
 
-function showResult(id, letter, question) {
-  const correct = letter === question.answer;
-  attempts.push({ id, question, letter, correct });
+function showResult(letter, question, correct) {
+  attempts.push({ question, letter, correct });
 
   for (const button of byId("choices").children) {
     const key = button.dataset.letter;
@@ -266,7 +282,7 @@ function showResult(id, letter, question) {
   byId("outcome").className = correct ? "correct" : "missed";
   byId("explanation").textContent = question.explanation;
   byId("sources").replaceChildren(...sources(question));
-  byId("continue").textContent = attempts.length === deck.length ? "See results" : "Next question";
+  byId("continue").textContent = attempts.length === total ? "See results" : "Next question";
   const feedback = byId("feedback");
   feedback.hidden = false;
   byId("next").focus({ preventScroll: true });
@@ -277,7 +293,7 @@ function showResult(id, letter, question) {
 
 function reviewEntry({ question, letter, correct }, index) {
   const entry = element("details");
-  entry.open = deck.length === 1;
+  entry.open = total === 1;
   const summary = element("summary");
   const badge = element("span", correct ? "correct" : "missed");
   badge.append(icon(correct ? "correct" : "close"));
@@ -299,18 +315,17 @@ function reviewEntry({ question, letter, correct }, index) {
 
 function advance() {
   if (pending) return;
-  if (attempts.length < deck.length) {
-    showQuestion();
+  if (attempts.length < total) {
+    renderQuestion(nextQuestion);
     return;
   }
   byId("round").hidden = true;
   byId("results").hidden = false;
-  const correct = correctCount();
-  const { percent, title } = quizResult(correct, deck.length);
+  const { percent, title } = quizResult(score, total);
   byId("rank-name").textContent = title;
-  byId("final-score").textContent = correct + " / " + deck.length + " correct";
+  byId("final-score").textContent = score + " / " + total + " correct";
   byId("result-percent").textContent = percent + "%";
-  byId("retry").hidden = correct === deck.length;
+  byId("retry").hidden = score === total;
   byId("review").replaceChildren(...attempts.map(reviewEntry));
   byId("result-title").focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -325,7 +340,7 @@ byId("back-to-modes").addEventListener("click", chooseMode);
 byId("change-mode").addEventListener("click", chooseMode);
 byId("next").addEventListener("click", advance);
 byId("again").addEventListener("click", () => play(mode));
-byId("retry").addEventListener("click", () => start(attempts.filter(a => !a.correct).map(a => a.id)));
+byId("retry").addEventListener("click", () => start("/retry", { session }));
 byId("help").addEventListener("click", () => help.showModal());
 
 help.addEventListener("click", event => {
@@ -364,10 +379,4 @@ document.addEventListener("keydown", event => {
   }
 });
 
-loadRound("index", "Loading quiz…", list => {
-  ids = list;
-  for (const [name, size] of Object.entries(randomSizes)) {
-    byId(name + "-count").textContent = Math.min(size, ids.length) + " random questions";
-  }
-  modes.hidden = false;
-});
+modes.hidden = false;

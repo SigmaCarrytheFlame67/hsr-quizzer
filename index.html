@@ -9,8 +9,7 @@
   <link rel="icon" href="./assets/star.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=5">
   <script defer src="./score.js"></script>
-  <script defer src="./modes.js?v=2"></script>
-  <script defer src="./quiz.js?v=5"></script>
+  <script defer src="./quiz.js?v=6" data-api="__QUIZ_API__"></script>
   <script defer src="./traffic.js?v=1"></script>
 </head>
 <body>
@@ -52,11 +51,11 @@
         <h1 id="mode-title" tabindex="-1">Choose your mode</h1>
         <div class="mode-options">
           <button id="quick" class="mode-option" aria-keyshortcuts="1">
-            <span><strong>regular</strong><span class="mode-count" id="quick-count"></span></span>
+            <span><strong>regular</strong><span class="mode-count">10 random questions</span></span>
             <kbd aria-hidden="true">1</kbd>
           </button>
           <button id="short" class="mode-option" aria-keyshortcuts="2">
-            <span><strong>mr pokke attention span</strong><span class="mode-count" id="short-count"></span></span>
+            <span><strong>mr pokke attention span</strong><span class="mode-count">5 random questions</span></span>
             <kbd aria-hidden="true">2</kbd>
           </button>
         </div>
@@ -118,7 +117,7 @@
       <div class="shortcut"><span>Pick an answer</span><span><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd></span></div>
       <div class="shortcut"><span>Continue after answering</span><kbd>Space</kbd></div>
       <div class="shortcut"><span>Replay from results</span><kbd>Enter</kbd></div>
-      <p>You can also tap or click the buttons. Your first choice counts. Review the explanation before moving on.</p>
+      <p>You can also tap or click the buttons. Your first choice counts. Each attempt lasts up to two hours.</p>
       <p>To count hourly visits, this browser sends a single “visit” marker to Google Forms. The counter receives no answers, scores or visitor ID.</p>
       <button class="primary">Got it</button>
     </form>

@@ -14,10 +14,10 @@ Global Privacy Control and Do Not Track disable the counter. Local previews, sto
 
 ## Publishing
 
-This repository contains the quiz interface and the GitHub Pages build. The owner maintains the question bank, answer key and printable PDF separately. The publishing workflow reads the bank with a read-only deploy key on the main branch. Only the generated site goes to Pages.
+This repository contains the interface and the GitHub Pages workflow. The build copies a fixed list of interface files and inserts the public Worker origin from the `QUIZ_API` repository variable. It requires no access to the question bank or answer key.
 
-The quiz requests one round at a time and loads the explanation after a choice. As with any static site, players can inspect or save content that the browser can request.
+The Cloudflare Worker draws a random set and returns the first question. Each choice goes to the Worker, which locks the first submission, then returns that round’s answer and explanation, the score and the next prompt. Anonymous attempts expire after two hours. Retrying a lost request with the same choice returns the same result. Players can still save feedback they have earned.
 
-For a local preview, use a trusted file defining a JavaScript array named `questions`. Run `node tools/build.cjs path/to/questions.js` with an empty or absent `_site` directory, then serve `_site` over HTTP. Keep real questions and generated data out of commits and pull requests.
+To preview the interface, set `QUIZ_API` to the origin of a local mock server on `http://127.0.0.1:PORT`, run `node tools/build.cjs` with an empty or absent `_site` directory and serve `_site` over HTTP. The production Worker accepts browser submissions from the live GitHub Pages origin. Keep question and answer data out of this repository.
 
 The format takes inspiration from [Typecast](https://typecast.shira.zone/). [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](assets/inter-license.txt). This fan project is unaffiliated with HoYoverse.

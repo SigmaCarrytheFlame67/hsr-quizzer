@@ -22,19 +22,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read the owner's question bank
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: SigmaCarrytheFlame67/hsr-quizzer-bank
-          ref: main
-          ssh-key: ${{ secrets.BANK_READ_KEY }}
-          persist-credentials: false
-          sparse-checkout: /questions.js
-          sparse-checkout-cone-mode: false
-          path: private
-      - name: Build the static site
+      - name: Check grading service and build the player
+        env:
+          QUIZ_API: ${{ vars.QUIZ_API }}
         run: |
-          node tools/build.cjs private/questions.js
+          node tools/build.cjs
+          curl --fail --silent --show-error --retry 3 --max-time 15 "$QUIZ_API/info" | jq -e '.total >= 10'
           tar -C _site -cf "$RUNNER_TEMP/artifact.tar" .
       - name: Package the Pages deployment
         id: bundle
