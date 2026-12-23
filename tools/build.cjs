@@ -8,7 +8,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const output = path.join(root, "_site");
 const files = [
-  "index.html", "quiz.js", "score.js", "modes.js", "styles.css",
+  "index.html", "quiz.js", "score.js", "modes.js", "styles.css", "traffic.js",
   "assets/star.svg", "assets/inter-latin.woff2", "assets/inter-license.txt",
 ];
 const letters = ["A", "B", "C", "D"];

@@ -4,6 +4,12 @@
 
 Choose **mr pokke attention span** for 10 random questions or **true gamer** for the full quiz. Choose A, B, C or D, then press Space to continue. Your first choice counts. After the last round you can review your answers or retry missed questions.
 
+## Hourly visits
+
+On the live quiz, the first visible page load each hour sends a fixed `visit` marker to Google Forms. The browser saves only the last counted hour for this feature. The counter omits cookies, referrers, visitor IDs, answers and scores. Google timestamps each submission. Results stay private.
+
+Global Privacy Control and Do Not Track disable the counter. Local previews, storage restrictions and blocked requests can skip it too. The quiz works independently of the counter.
+
 ## Publishing
 
 This repository contains the quiz interface and the GitHub Pages build. The owner maintains the question bank, answer key and printable PDF separately. The publishing workflow reads the bank with a read-only deploy key on the main branch. Only the generated site goes to Pages.
