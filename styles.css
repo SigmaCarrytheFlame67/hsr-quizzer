@@ -86,8 +86,8 @@ main { padding: 2rem 0 3rem; }
 main:has(#modes:not([hidden])) { padding-block: clamp(3.5rem, 12vh, 8rem); }
 #mode-title { font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 700; line-height: 1.15; }
 .mode-options { display: grid; gap: .7rem; margin-top: 1.6rem; }
-@media (min-width: 820px) {
-  .mode-options { grid-template-columns: 1fr 1.2fr 1.05fr; }
+@media (min-width: 680px) {
+  .mode-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .mode-option {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;

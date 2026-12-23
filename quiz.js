@@ -352,7 +352,10 @@ document.addEventListener("keydown", event => {
   }
   // Preserve native activation of focused controls, including summaries in the review.
   if (event.target.closest("a, button, summary")) return;
-  if (!byId("results").hidden && key === "enter") {
+  if (!modes.hidden && key === "enter") {
+    event.preventDefault();
+    play("quick");
+  } else if (!byId("results").hidden && key === "enter") {
     event.preventDefault();
     play(mode);
   } else if (!byId("feedback").hidden && !byId("round").hidden) {
@@ -366,6 +369,5 @@ loadRound("index", "Loading quiz…", list => {
   for (const [name, size] of Object.entries(randomSizes)) {
     byId(name + "-count").textContent = Math.min(size, ids.length) + " random questions";
   }
-  byId("full-count").textContent = "Full quiz · " + ids.length + " questions";
   modes.hidden = false;
 });
